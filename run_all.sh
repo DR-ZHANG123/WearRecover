@@ -33,7 +33,7 @@ run 08_predict_dev7_M7 results/08_predict/dev7_c7_cal_M7_c8_test_M7/PROVENANCE.j
 run 09_reliability_dev7_M7 results/09_reliability/dev7_M7/PROVENANCE.json python scripts/stages/09_reliability.py --dev 7 --mask M7
 run 07_train_dev7_vsrev results/07_train/dev7_vsrev/PROVENANCE.json python scripts/stages/07_train.py --dev 7 --steps vsrev
 run 10_real_population results/10_real_population/PROVENANCE.json python scripts/stages/10_real_population.py
-for s in empirical income activity consumer; do
+for s in empirical income activity consumer unseen; do
   run 11_semisynthetic_$s results/11_semisynthetic/$s/PROVENANCE.json python scripts/stages/11_semisynthetic.py --scenario $s
 done
 run 12_external_build results/12_external_build/PROVENANCE.json python scripts/stages/12_external_build.py

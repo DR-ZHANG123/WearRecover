@@ -27,7 +27,8 @@ STAGE = "11_semisynthetic"
 SCEN = {"empirical": "Real wear patterns, no group difference",
         "income": "Lower-income participants wear the device less",
         "activity": "Less active participants wear the device less",
-        "consumer": "Consumer-grade wear, heavier in lower-income participants"}
+        "consumer": "Consumer-grade wear, heavier in lower-income participants",
+        "unseen": "Heavier consumer-grade wear outside the training range, heavier in less active participants"}
 
 
 def scenario_masks(rng, scen, df, x, donors):
@@ -40,6 +41,11 @@ def scenario_masks(rng, scen, df, x, donors):
                            target_strata=stratum_labels(df[t]))
     if scen == "empirical":
         return m5
+    if scen == "unseen":
+        heavy = make_masks(rng, "M7", n=n, p_night=0.9, p_day=0.25, p_day_step=0.05, p_gap=0.6, gap_max=360)
+        low_act = (df.activity_tertile.values == 0)
+        extra = make_masks(rng, "M4", n=n, f=0.2)
+        return np.where(low_act[:, None, None], heavy & extra, heavy)
     heavy = make_masks(rng, "M7", n=n)
     if scen == "income":
         pr = np.select([df.pir_group == "<=1.3", df.pir_group == ">=3.5"], [0.40, 0.10], 0.25)

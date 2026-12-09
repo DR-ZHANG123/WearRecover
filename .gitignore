@@ -1,7 +1,7 @@
-data/
-results/
-logs/
-models/
-figures/
+/data/
+/results/
+/logs/
+/models/
+/figures/
 __pycache__/
 *.pyc

@@ -98,13 +98,14 @@ def m6_mnar(rng, x, f, block=60, strength=2.0):
     return np.repeat(m, block, axis=1).reshape(n, D, T)
 
 
-def m7_consumer(rng, n, mean_f=0.35):
-    """Consumer-device wear: nights mostly off, some whole days off, occasional daytime gaps."""
+def m7_consumer(rng, n, p_night=0.6, p_day=0.15, p_day_step=0.03, p_gap=0.3, gap_max=240):
+    """Consumer-device wear: nights mostly off, some whole days off, occasional daytime gaps.
+    The defaults are the training generator; other values give wear outside the training range."""
     m = np.ones((n, D, T), bool)
     for i in range(n):
-        night_off = rng.random() < 0.6
+        night_off = rng.random() < p_night
         for d in range(D):
-            if rng.random() < 0.15 + 0.03 * d:
+            if rng.random() < p_day + p_day_step * d:
                 m[i, d] = False
                 continue
             if night_off:
@@ -112,8 +113,8 @@ def m7_consumer(rng, n, mean_f=0.35):
                 e = int(rng.integers(300, 480))
                 m[i, d, s:] = False
                 m[i, d, :e] = False
-            if rng.random() < 0.3:
-                L = int(rng.integers(30, 240))
+            if rng.random() < p_gap:
+                L = int(rng.integers(30, gap_max))
                 st = int(rng.integers(480, 1200))
                 m[i, d, st:st + L] = False
     return m
@@ -134,5 +135,5 @@ def make_masks(rng, kind, x=None, n=None, f=None, **kw):
     if kind == "M6":
         return m6_mnar(rng, x, f)
     if kind == "M7":
-        return m7_consumer(rng, n)
+        return m7_consumer(rng, n, **kw)
     raise ValueError(kind)
